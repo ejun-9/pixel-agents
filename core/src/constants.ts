@@ -20,6 +20,10 @@ export const HOOK_SCRIPTS_DIR = '.pixel-agents/hooks';
 
 export const BASH_COMMAND_DISPLAY_MAX_LENGTH = 30;
 export const TASK_DESCRIPTION_DISPLAY_MAX_LENGTH = 40;
+/** A question an agent puts to the user (AskUserQuestion) shows as
+ *  `${QUESTION_STATUS_PREFIX}<question>`, so the office can show it in full. */
+export const QUESTION_STATUS_PREFIX = 'Question: ';
+export const QUESTION_DISPLAY_MAX_LENGTH = 140;
 
 // ── Terminal (standalone embedded terminal) ──────────────────
 // The raw PTY byte stream deliberately lives OUTSIDE the AsyncAPI contract --

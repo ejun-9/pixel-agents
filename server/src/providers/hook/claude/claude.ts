@@ -6,6 +6,8 @@ import { normalizeProjectPath } from '../../../../../core/src/normalizeProjectPa
 import type { AgentEvent, HookProvider } from '../../../../../core/src/provider.js';
 import {
   BASH_COMMAND_DISPLAY_MAX_LENGTH,
+  QUESTION_DISPLAY_MAX_LENGTH,
+  QUESTION_STATUS_PREFIX,
   TASK_DESCRIPTION_DISPLAY_MAX_LENGTH,
 } from '../../../constants.js';
 import {
@@ -57,8 +59,19 @@ export function formatToolStatus(toolName: string, input?: unknown): string {
         ? `Subtask: ${desc.length > TASK_DESCRIPTION_DISPLAY_MAX_LENGTH ? desc.slice(0, TASK_DESCRIPTION_DISPLAY_MAX_LENGTH) + '\u2026' : desc}`
         : 'Running subtask';
     }
-    case 'AskUserQuestion':
-      return 'Waiting for your answer';
+    case 'AskUserQuestion': {
+      // The first question's text, so the office can show what it asks.
+      const qs = Array.isArray(inp.questions) ? (inp.questions as unknown[]) : [];
+      const first = (qs[0] ?? {}) as Record<string, unknown>;
+      const q = typeof first.question === 'string' ? first.question.trim() : '';
+      if (!q) return 'Waiting for your answer';
+      const more = qs.length > 1 ? ` (+${qs.length - 1} more)` : '';
+      const text =
+        q.length > QUESTION_DISPLAY_MAX_LENGTH
+          ? q.slice(0, QUESTION_DISPLAY_MAX_LENGTH) + '\u2026'
+          : q;
+      return `${QUESTION_STATUS_PREFIX}${text}${more}`;
+    }
     case 'EnterPlanMode':
       return 'Planning';
     case 'NotebookEdit':

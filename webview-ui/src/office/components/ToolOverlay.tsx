@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 
+import { QUESTION_STATUS_PREFIX } from '../../../../core/src/constants.js';
 import { Button } from '../../components/ui/Button.js';
 import { PixelIcon } from '../../components/ui/PixelIcon.js';
 import {
@@ -158,9 +159,27 @@ export function ToolOverlay({
           );
         }
 
+        // An agent that needs the user (a question, an approval, or idle
+        // waiting for input) always shows its label, hovered or not.
+        const openRows = isSub
+          ? (() => {
+              const sub = subagentCharacters.find((s) => s.id === id);
+              return sub ? subagentTools[sub.parentAgentId]?.[sub.parentToolId] : undefined;
+            })()
+          : agentTools[id];
+        const liveRow = openRows ? [...openRows].reverse().find((t) => !t.done) : undefined;
+        const question = liveRow?.status.startsWith(QUESTION_STATUS_PREFIX)
+          ? liveRow.status.slice(QUESTION_STATUS_PREFIX.length)
+          : null;
+        const needsYou =
+          question !== null ||
+          ch.bubbleType === 'permission' ||
+          liveRow?.permissionWait === true ||
+          (ch.bubbleType === 'waiting' && ch.waitingAwaitingInput === true);
+
         // Only show the label for hovered or selected agents (unless
-        // always-show is on) — the bubble renders regardless.
-        if (!alwaysShowOverlay && !isSelected && !isHovered) {
+        // always-show is on, or it needs the user) — the bubble renders regardless.
+        if (!alwaysShowOverlay && !isSelected && !isHovered && !needsYou) {
           return bubbleNode && <Fragment key={id}>{bubbleNode}</Fragment>;
         }
 
@@ -182,8 +201,12 @@ export function ToolOverlay({
         // already names the subtask), and a hovered sub-agent's lead hides
         // its own so the sub's isn't covered.
         const isDone = ch.bubbleType === 'waiting' && !ch.waitingAwaitingInput;
-        const givesWay = (isSub && !isSelected && !isHovered) || id === hoveredSubParentId;
-        if ((isDone && !isSelected && !isHovered) || givesWay) {
+        // A sub-agent at a desk of its own overlaps no one, so its label shows
+        // like anyone's; only one standing beside its lead gives way.
+        const givesWay =
+          (isSub && !ch.seatId && !isSelected && !isHovered && !needsYou) ||
+          (id === hoveredSubParentId && !needsYou);
+        if ((isDone && !isSelected && !isHovered && !needsYou) || givesWay) {
           return (
             <Fragment key={id}>
               {bubbleNode}
@@ -205,17 +228,15 @@ export function ToolOverlay({
           // Idle, waiting on the user -> dedicated label. A finished turn (Stop)
           // shows only the checkmark and falls through to the normal idle text.
           activityText = WAITING_INPUT_ACTIVITY_TEXT;
+        } else if (question !== null) {
+          activityText = question;
         } else if (isSub) {
           if (subHasPermission) {
             activityText = 'Needs approval';
           } else {
-            // Hover shows the subtask title; SELECTING the sub reveals its live
-            // tool activity (watched sub-agents stream it via subagentToolStart).
-            const sub = subagentCharacters.find((s) => s.id === id);
-            const rows = sub ? subagentTools[sub.parentAgentId]?.[sub.parentToolId] : undefined;
-            const activeRow =
-              isSelected && rows ? [...rows].reverse().find((t) => !t.done) : undefined;
-            activityText = activeRow?.status ?? (sub?.label || 'Subtask');
+            // Its task name sits on the line above (subTaskName); this line is
+            // what it's doing right now, when it streams its tools.
+            activityText = liveRow?.status ?? (ch.isActive ? 'Thinking' : 'Done');
           }
         } else {
           activityText = getActivityText(
@@ -237,7 +258,7 @@ export function ToolOverlay({
         // Same colours as the agent cards and the Team panel's key: yellow only
         // when it needs your approval, green when its turn is done, blue at work.
         let dotColor: string | null = null;
-        if (hasPermission) {
+        if (hasPermission || question !== null) {
           dotColor = 'var(--color-status-permission)';
         } else if (hasWaiting) {
           dotColor = 'var(--color-status-success)';
@@ -245,8 +266,11 @@ export function ToolOverlay({
           dotColor = 'var(--color-status-active)';
         }
 
-        // Team info
-        const teamRoleLabel = ch.isTeamLead ? 'LEAD' : ch.agentName || null;
+        // Team info. A sub-agent's top line is its task name ("Researcher: CMU faculty").
+        const subTaskName = isSub
+          ? subagentCharacters.find((s) => s.id === id)?.label || 'Subtask'
+          : null;
+        const teamRoleLabel = subTaskName ?? (ch.isTeamLead ? 'LEAD' : ch.agentName || null);
 
         // Context gauge. Every agent gets one — lead, teammate, adopted,
         // headless — as soon as the server reports its context (a cleared
@@ -268,13 +292,18 @@ export function ToolOverlay({
                 left: screenX,
                 top: labelBottom,
                 pointerEvents: isSelected ? 'auto' : 'none',
-                opacity: alwaysShowOverlay && !isSelected && !isHovered ? 0.75 : 1,
+                opacity: alwaysShowOverlay && !isSelected && !isHovered && !needsYou ? 0.75 : 1,
                 zIndex: isSelected ? OVERLAY_LABEL_SELECTED_Z_INDEX : OVERLAY_LABEL_Z_INDEX,
               }}
               data-testid="agent-overlay"
               data-agent-id={id}
             >
-              <div className="flex items-center border-border px-8 pt-2 pb-4 gap-5 pixel-panel whitespace-nowrap max-w-2xs">
+              <div
+                className={`flex items-center border-border px-8 pt-2 pb-4 gap-5 pixel-panel max-w-2xs ${question !== null ? 'whitespace-normal' : 'whitespace-nowrap'}`}
+                style={
+                  question !== null ? { borderColor: 'var(--color-status-permission)' } : undefined
+                }
+              >
                 {dotColor && (
                   <span
                     className={`w-6 h-6 rounded-full shrink-0 ${isActive && !hasPermission && !hasWaiting ? 'pixel-pulse' : ''}`}
@@ -294,12 +323,21 @@ export function ToolOverlay({
                       {teamRoleLabel}
                     </span>
                   )}
+                  {question !== null && (
+                    <span
+                      className="block leading-none"
+                      style={{ fontSize: '18px', color: 'var(--color-status-permission)' }}
+                    >
+                      Asking you
+                    </span>
+                  )}
                   <span
-                    className="overflow-hidden text-ellipsis block leading-none"
+                    className={`block leading-none ${question !== null ? '' : 'overflow-hidden text-ellipsis'}`}
                     style={{
                       fontSize: isSub ? '20px' : '22px',
                       fontStyle: isSub ? 'italic' : undefined,
                     }}
+                    data-testid={question !== null ? 'agent-question' : undefined}
                   >
                     {activityText}
                   </span>

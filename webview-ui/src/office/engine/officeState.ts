@@ -39,12 +39,19 @@ import type {
 } from '../types.js';
 import { CharacterState, Direction, PetState, TILE_SIZE } from '../types.js';
 import { tickBlink } from './blink.js';
-import { createCharacter, restInChair, updateCharacter, updateHelper } from './characters.js';
+import {
+  createCharacter,
+  restInChair,
+  updateCharacter,
+  updateHelper,
+  updateSeatedHelper,
+} from './characters.js';
 import { advanceMatrixEffect, startMatrixEffect } from './matrixEffectState.js';
 import { createPet, updatePet } from './petEntity.js';
-import { anchorTile, closestFreeSeat } from './seatPlacement.js';
+import { anchorTile, closestFreeSeat, helperDeskSeat } from './seatPlacement.js';
 
-/** Whether a character sits in a chair: helpers stand by their lead, and a
+/** Whether a character is handed a free chair: helpers only take a desk when
+ *  they arrive (addSubagent) and otherwise stand by their lead, and a
  *  departing character is leaving. */
 function takesSeat(ch: Character): boolean {
   return !ch.isSubagent && ch.matrixEffect !== 'despawn';
@@ -782,11 +789,22 @@ export class OfficeState {
     const palette = parentCh ? parentCh.palette : 0;
     const repeat = parentCh ? parentCh.repeat : 0;
 
-    // Spawn on the free walkable tile closest to the parent's seat (or to the
-    // parent, when it has none) — where the helper will stay.
+    // A desk of its own: the free seat (one with a PC first) closest to the
+    // parent's seat, where it sits and works. A resync puts it back at the
+    // desk it had. With every seat taken it falls back to standing on the free
+    // walkable tile closest to the parent's seat (or to the parent).
     const home = anchorTile(parentCh, this.seats) ?? { col: 0, row: 0 };
-    let spawn = home;
-    if (this.walkableTiles.length > 0) {
+    const spot = this.resyncSubagentSpots.get(key);
+    const spotSeatId = spot ? this.getSeatAtTile(spot.tileCol, spot.tileRow) : null;
+    const deskId =
+      spotSeatId && !this.seats.get(spotSeatId)!.assigned
+        ? spotSeatId
+        : spot
+          ? null
+          : helperDeskSeat(this.seats, home.col, home.row, (uid) => this.seatWorkstations.has(uid));
+    const desk = deskId ? this.seats.get(deskId)! : null;
+    let spawn = desk ? { col: desk.seatCol, row: desk.seatRow } : home;
+    if (!desk && this.walkableTiles.length > 0) {
       spawn =
         this.closestTile(this.takenTiles({ plus: home }), ringsAround(home)) ??
         this.walkableTiles[0];
@@ -797,11 +815,15 @@ export class OfficeState {
     ch.y = spawn.row * TILE_SIZE + TILE_SIZE / 2;
     ch.tileCol = spawn.col;
     ch.tileRow = spawn.row;
-    // Face the same direction as the parent agent
-    ch.dir = this.helperFacing(parentCh) ?? ch.dir;
+    // At its desk it faces the desk; standing, the way its parent faces.
+    ch.dir = desk ? desk.facingDir : (this.helperFacing(parentCh) ?? ch.dir);
     ch.isSubagent = true;
     ch.parentAgentId = parentAgentId;
-    const spot = this.resyncSubagentSpots.get(key);
+    if (desk && deskId) {
+      desk.assigned = true;
+      ch.seatId = deskId;
+      ch.state = CharacterState.TYPE;
+    }
     if (spot) {
       // Re-created by a resync replay: it never left, so no spawn effect.
       this.resyncSubagentSpots.delete(key);
@@ -1218,7 +1240,10 @@ export class OfficeState {
         continue; // skip normal FSM while the effect is (or just was) active
       }
 
-      if (ch.isSubagent) {
+      if (ch.isSubagent && ch.seatId) {
+        // A helper at its own desk stays there, typing while it works.
+        updateSeatedHelper(ch, dt, this.seats.get(ch.seatId)?.facingDir ?? null);
+      } else if (ch.isSubagent) {
         const lead = ch.parentAgentId !== null ? this.characters.get(ch.parentAgentId) : undefined;
         // Helpers gather around the lead's seat, not the lead: an idle lead
         // wanders, and its helpers should not trail it around the office.

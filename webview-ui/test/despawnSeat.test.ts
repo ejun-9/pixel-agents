@@ -85,17 +85,35 @@ test('a new agent can take the seat a departing agent left', () => {
   assert.equal(os.characters.get(3)!.seatId, 'a');
 });
 
-test('a layout rebuild never seats a helper', () => {
-  // Helpers have no chair: they stand by their lead (helperFollow.test.ts).
-  // The rebuild's second pass gave every unseated character a free seat,
-  // helpers included, so they took the chairs new agents needed.
+test('a layout rebuild never seats a standing helper', () => {
+  // A helper gets a desk of its own only when it arrives (helperDesks.test.ts);
+  // one that arrived to a full office stands by its lead. The rebuild's second
+  // pass gave every unseated character a free seat, helpers included, so they
+  // took the chairs new agents needed.
   const layout = layoutWithChairs();
   const os = new OfficeState(layout);
   os.addAgent(1, undefined, undefined, 'a', true);
+  os.addAgent(2, undefined, undefined, 'b', true);
   const helper = os.addSubagent(1, 'tool-1');
+  assert.equal(os.characters.get(helper)!.seatId, null, 'office full: it stands');
 
+  os.removeAgent(2);
+  run(os, 1);
   os.rebuildFromLayout(layout);
 
   assert.equal(os.characters.get(helper)!.seatId, null);
   assert.equal(os.seats.get('b')!.assigned, false);
+});
+
+test('a layout rebuild keeps a helper at its own desk', () => {
+  const layout = layoutWithChairs();
+  const os = new OfficeState(layout);
+  os.addAgent(1, undefined, undefined, 'a', true);
+  const helper = os.addSubagent(1, 'tool-1');
+  assert.equal(os.characters.get(helper)!.seatId, 'b');
+
+  os.rebuildFromLayout(layout);
+
+  assert.equal(os.characters.get(helper)!.seatId, 'b');
+  assert.equal(os.seats.get('b')!.assigned, true);
 });

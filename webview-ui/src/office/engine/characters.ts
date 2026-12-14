@@ -421,13 +421,36 @@ function settle(ch: Character, facing: Direction | null): void {
   ch.frameTimer = 0;
 }
 
+/**
+ * A helper (sub-agent) at a desk of its own, for one frame: it stays in the
+ * chair facing the desk, typing (or reading) while it works and resting
+ * there between steps. Its seat is freed when it leaves.
+ */
+export function updateSeatedHelper(ch: Character, dt: number, facing: Direction | null): void {
+  ch.frameTimer += dt;
+  ch.helperIdleSec = ch.isActive ? 0 : ch.helperIdleSec + dt;
+  ch.path = [];
+  ch.moveProgress = 0;
+  if (facing !== null) ch.dir = facing;
+  if (ch.state !== CharacterState.TYPE) {
+    ch.state = CharacterState.TYPE;
+    ch.frame = 0;
+    ch.frameTimer = 0;
+  }
+  if (ch.frameTimer >= TYPE_FRAME_DURATION_SEC) {
+    ch.frameTimer -= TYPE_FRAME_DURATION_SEC;
+    ch.frame = (ch.frame + 1) % 2;
+  }
+}
+
 /** Get the correct sprite frame for a character's current state and direction */
 export function getCharacterSprite(ch: Character, sprites: CharacterSprites): SpriteData {
   switch (ch.state) {
     case CharacterState.TYPE:
       // Resting in its chair (a turn over, or back from wandering). Helpers have no
       // chair: they stand once idle, and keep typing through the gaps between tools.
-      if (!ch.isActive && !ch.isSubagent) return sprites.seated[ch.dir];
+      // A helper at a desk of its own has a chair too, so it rests in it.
+      if (!ch.isActive && (!ch.isSubagent || ch.seatId)) return sprites.seated[ch.dir];
       if (isReadingTool(ch.currentTool)) {
         return sprites.reading[ch.dir][ch.frame % 2];
       }

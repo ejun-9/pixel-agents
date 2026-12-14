@@ -288,6 +288,16 @@ describe('claudeProvider', () => {
         'Subtask: Research',
       );
     });
+    it('shows the question an agent asks the user', () => {
+      expect(
+        claudeProvider.formatToolStatus('AskUserQuestion', {
+          questions: [{ question: 'Which goal first?' }, { question: 'Deadline?' }],
+        }),
+      ).toBe('Question: Which goal first? (+1 more)');
+      expect(claudeProvider.formatToolStatus('AskUserQuestion', {})).toBe(
+        'Waiting for your answer',
+      );
+    });
     it('falls back to "Using X" for unknown tools', () => {
       expect(claudeProvider.formatToolStatus('FancyTool', {})).toBe('Using FancyTool');
     });

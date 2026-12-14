@@ -54,3 +54,18 @@ export function closestFreeSeat(
   }
   return best;
 }
+
+/**
+ * A desk of its own for a sub-agent: the free seat with a PC closest to
+ * (col,row), its lead's seat; else the closest free seat of any kind; null
+ * when every seat is taken (the helper then stands beside its lead).
+ */
+export function helperDeskSeat(
+  seats: ReadonlyMap<string, SeatLike>,
+  col: number,
+  row: number,
+  hasPc: (seatUid: string) => boolean,
+): string | null {
+  const withPc = new Map([...seats].filter(([uid]) => hasPc(uid)));
+  return closestFreeSeat(withPc, col, row) ?? closestFreeSeat(seats, col, row);
+}
