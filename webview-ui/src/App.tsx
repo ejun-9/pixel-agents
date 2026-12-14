@@ -13,6 +13,7 @@ import { IntroBubble } from './components/IntroBubble.js';
 import { LoadingScene } from './components/LoadingScene.js';
 import { MigrationNotice } from './components/MigrationNotice.js';
 import { SettingsModal } from './components/SettingsModal.js';
+import { TeamPanel } from './components/TeamPanel.js';
 import { TerminalDrawer } from './components/TerminalDrawer.js';
 import { TerminalHideRibbon } from './components/TerminalHideRibbon.js';
 import { Tooltip } from './components/Tooltip.js';
@@ -582,6 +583,21 @@ function App() {
               providerName={usage.status.providerName}
               mobile={isMobile}
             />
+          )}
+
+          {/* Everyone's status in words, with a key to the dot colours. */}
+          {!isMobile && (
+            <div className="absolute left-8 top-[104px] z-20 pointer-events-none">
+              <TeamPanel
+                officeState={officeState}
+                agents={cardAgents}
+                agentTools={agentTools}
+                statusFor={terminalDrawer.statusFor}
+                selectedAgentId={focusedAgentId}
+                onSelect={handleCardSelect}
+                readOnly={officeReadOnly}
+              />
+            </div>
           )}
 
           {/* Vignette overlay */}

@@ -7,6 +7,7 @@
 import type { CharacterDirectionSprites } from '../../../core/src/assets/types.js';
 import { parseCharacterProfiles } from '../../../core/src/characterProfiles.js';
 import type {
+  AgentLooksChanged,
   CharacterProfilesLoaded,
   RecentCharactersLoaded,
 } from '../../../core/src/messages.js';
@@ -32,6 +33,12 @@ export function handleCastMessage(msg: { type?: unknown }, office: CastOffice): 
       loaded.saveId,
       loaded.items ? (parseWardrobeItems(loaded.items) ?? undefined) : undefined,
     );
+    return true;
+  }
+  if (msg.type === 'agentLooksChanged') {
+    // An agent swapped character while in the office (setAgentCharacter).
+    for (const look of (msg as AgentLooksChanged).agentLooks)
+      office.setAgentLook(look.id, look.palette, look.repeat);
     return true;
   }
   if (msg.type === 'recentCharactersLoaded') {

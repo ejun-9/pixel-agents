@@ -28,6 +28,7 @@ export type ServerMessage =
   | LayoutLoaded
   | FurnitureAssetsLoaded
   | CharacterProfilesLoaded
+  | AgentLooksChanged
   | RecentCharactersLoaded
   | CharacterSpritesLoaded
   | PetSpritesLoaded
@@ -63,6 +64,7 @@ export type ClientMessage =
   | SaveAgentSeats
   | SaveLayout
   | SaveCharacterProfiles
+  | SetAgentCharacter
   | SetSoundEnabled
   | SetLastSeenVersion
   | SetAlwaysShowLabels
@@ -311,6 +313,11 @@ export interface WardrobeItem {
   label: string;
   base: string;
   png: string;
+}
+
+export interface AgentLooksChanged {
+  type: 'agentLooksChanged';
+  agentLooks: AgentLook[];
 }
 
 export interface RecentCharactersLoaded {
@@ -566,6 +573,12 @@ export interface SaveCharacterProfiles {
   profiles: CharacterProfile[];
   saveId: string;
   items?: WardrobeItem[];
+}
+
+export interface SetAgentCharacter {
+  type: 'setAgentCharacter';
+  id: number;
+  palette: number;
 }
 
 export interface SetSoundEnabled {

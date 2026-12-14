@@ -14,6 +14,7 @@ import { CAST_OFFICE_SYNC_MS } from '../constants.js';
 import { adjustSprite } from '../office/colorize.js';
 import { setCharacterTemplates } from '../office/sprites/spriteData.js';
 import type { CastState } from './cast.js';
+import { cozySheet } from './cozyStyle.js';
 import type { CharacterRenderer } from './renderer.js';
 import { repeatHueTurn, withRepeatClothes } from './repeatClothes.js';
 import { SHEET_W } from './sheet.js';
@@ -44,7 +45,9 @@ let synced = false;
 function officeSpritesOf(sheet: Uint8ClampedArray): CharacterDirectionSprites {
   let set = converted.get(sheet);
   if (!set) {
-    set = sheetToOfficeSprites(sheet);
+    // The office wears the cozy style (softer outlines, warmer shading); the
+    // Characters view keeps editing the art's own pixels.
+    set = sheetToOfficeSprites(cozySheet(sheet));
     converted.set(sheet, set);
   }
   return set;

@@ -115,6 +115,7 @@ webview-ui/                          React 19 + Canvas UI (depends only on core/
       ui/pixelGrid.ts                gridRuns / litBox: a '#' grid as horizontal runs and its lit box, for the SVGs and the canvas alike (DOM-free)
       ui/PixelSvg.tsx                The one pixel-art SVG (runs as rects, crispEdges) behind PixelIcon and PixelText
       ui/PixelIcon.tsx               PixelIcon renderer (whole device pixels per icon pixel, pixelSnap.ts)
+      TeamPanel.tsx                  Top-left Team panel (desktop): every agent's folder, state in words + current activity (no hover needed), a key to the status-dot colours (the same ones the cards and office labels use), and per-row "Change character" (setAgentCharacter → agentLooksChanged; remembered per session in conversations.json, so a re-adopted session keeps it)
       AgentCard.tsx                  One agent card (mug shot + status dot + ×, its context left along the foot — office/contextGauge.ts + office/ContextBar.tsx, shared with the label's gauge)
       AgentCardList.tsx              The card bar's cards for BOTH shells: same agents, same server-owned order, same reorder + highlight rules, focused card kept in view; AgentCardBar (desktop/VS Code column) and MobileAgentBar (phone row) only wrap it
       useCardReorder.ts              Drag-to-reorder: touch long-press (phone) or mouse drag (desktop), along the bar's axis; previews, then commits
@@ -188,6 +189,7 @@ webview-ui/                          React 19 + Canvas UI (depends only on core/
       history.ts                     Undo/redo with press/merge step grouping — DOM-free
       castStore.ts                   The app's CastStore over the transport (useCast); decodes custom items and rebuilds the renderer when they change
       castMessages.ts                handleCastMessage: characterProfilesLoaded (looks first, then the list) + characterSpritesLoaded, handed over by useExtensionMessages
+      cozyStyle.ts                   cozySheet: the office's character style pass (outlines shaded from the colour they border, warm shadows, softened loud colours), applied in officeSprites before slicing; the Characters view edits the raw art
       officeSprites.ts               Office sync: subscribes to the cast, sheets → office sprites (core's sheetToDirectionSprites; + external char_N.png)
       profiles.ts                    Profile edits: setPart, randomize, pixel edits, labels, config parsing
       ui/                            CharactersView (desktop modal / phone page), Stage, Wardrobe, ColorPanel, PixelEditor, Roster (ROSTER_ACTIONS), castActions (useCastActions), files; characters.css + characters.phone.css

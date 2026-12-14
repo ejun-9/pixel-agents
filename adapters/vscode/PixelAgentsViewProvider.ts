@@ -38,6 +38,7 @@ import {
   handleCharacterProfilesClientMessage,
   watchCharacterProfiles,
 } from '../../server/src/characterProfilesPersistence.js';
+import { setAgentCharacter } from '../../server/src/characterRemap.js';
 import {
   getHooksConsent,
   getHooksEnabled,
@@ -561,6 +562,14 @@ export class PixelAgentsViewProvider implements vscode.WebviewViewProvider {
             send(recentCharactersMessage());
           },
         });
+      } else if (message.type === 'setAgentCharacter') {
+        const agentLooks = setAgentCharacter(
+          this.store,
+          message.id as number,
+          message.palette as number,
+          getPaletteCount(),
+        );
+        if (agentLooks.length > 0) this.store.broadcast({ type: 'agentLooksChanged', agentLooks });
       } else if (message.type === 'exportFile') {
         await this.exportFile(message.filename, message.dataBase64);
       } else if (message.type === 'saveLayout') {

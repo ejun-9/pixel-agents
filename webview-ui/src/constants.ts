@@ -89,12 +89,12 @@ export const GHOST_INVALID_TINT = '#ff0000';
 export const SELECTION_HIGHLIGHT_COLOR = '#007fd4';
 /** --color-danger, --color-accent, --color-shadow (index.css): canvas can't read CSS variables. */
 export const DELETE_BUTTON_BG = '#d14249';
-export const ROTATE_BUTTON_BG = '#6030ff';
+export const ROTATE_BUTTON_BG = '#c8693f';
 /** Hovered or pressed: a lighter danger red, and --color-accent-bright. */
 export const DELETE_BUTTON_HOVER_BG = '#e3666c';
-export const ROTATE_BUTTON_HOVER_BG = '#746fff';
+export const ROTATE_BUTTON_HOVER_BG = '#e48c5c';
 export const BUTTON_ICON_COLOR = '#ffffff';
-export const BUTTON_SHADOW_COLOR = '#0a0a14';
+export const BUTTON_SHADOW_COLOR = '#150e0b';
 export const CANVAS_FALLBACK_TILE_COLOR = '#444';
 export const CANVAS_ERROR_TILE_COLOR = '#FF00FF';
 export const WALL_COLOR = '#3A3A5C';
@@ -318,10 +318,10 @@ export const CARD_CONTEXT_BAR_HEIGHT_PX = 3;
  *  0): the character sits higher, a little air above the head, clear of the
  *  context bar along the card's foot. */
 export const CARD_MUGSHOT_CROP_TOP_ROW = 1;
-export const CONTEXT_GAUGE_COLOR_OK = '#44cc44';
+export const CONTEXT_GAUGE_COLOR_OK = '#8fc27a';
 /** The usage bars' yellow (the weekly bar at half or less). */
 export const CONTEXT_GAUGE_COLOR_YELLOW = 'var(--color-status-permission)';
-export const CONTEXT_GAUGE_COLOR_RED = '#ff2222';
+export const CONTEXT_GAUGE_COLOR_RED = '#d9604c';
 export const CONTEXT_GAUGE_BG = '#222';
 
 // ── Agent Teams ─────────────────────────────────────────────
@@ -458,12 +458,12 @@ export const TERMINAL_OSC52_MAX_BASE64_CHARS = 4_000_000;
 
 /** xterm theme, matched to the office palette (index.css :root). */
 export const TERMINAL_THEME = {
-  background: '#181828',
-  foreground: 'rgba(255, 255, 255, 0.9)',
-  cursor: '#6030ff',
-  cursorAccent: '#181828',
-  selectionBackground: 'rgba(96, 48, 255, 0.4)',
-  black: '#1e1e2e',
+  background: '#211a17',
+  foreground: 'rgba(250, 238, 220, 0.94)',
+  cursor: '#e48c5c',
+  cursorAccent: '#211a17',
+  selectionBackground: 'rgba(200, 105, 63, 0.4)',
+  black: '#2e2420',
   red: '#d14249',
   green: '#89d185',
   yellow: '#cca700',
@@ -471,7 +471,7 @@ export const TERMINAL_THEME = {
   magenta: '#746fff',
   cyan: '#4ad9d9',
   white: 'rgba(255, 255, 255, 0.9)',
-  brightBlack: '#4a4a6a',
+  brightBlack: '#6e5545',
   brightRed: '#ff6b72',
   brightGreen: '#a8e5a4',
   brightYellow: '#ffd700',

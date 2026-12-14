@@ -1,7 +1,8 @@
 import type { AgentLook } from '../../core/src/messages.js';
+import { repeatFor } from '../../core/src/paletteUtils.js';
 import type { AgentStateStore } from './agentStateStore.js';
 import { readConfig, withDirectoryCharacters, writeConfig } from './configPersistence.js';
-import { remapConversationLooks } from './conversations.js';
+import { recordConversationLooks, remapConversationLooks } from './conversations.js';
 import { assignPaletteIfNeeded } from './paletteAssigner.js';
 import type { AgentState } from './types.js';
 
@@ -107,4 +108,49 @@ export function remapSharedCharacterRefs(remap: PaletteRemap): boolean {
 
 function sameList(a: readonly number[], b: readonly number[]): boolean {
   return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
+/**
+ * Dress one agent (and its sub-agents/teammates that copy its look) as another
+ * character from the roster. Returns every agent whose look changed, or [] when
+ * the agent is unknown, the palette is out of range, or nothing changed.
+ */
+export function setAgentCharacter(
+  store: AgentStateStore,
+  id: number,
+  palette: number,
+  paletteCount: number,
+): AgentLook[] {
+  const agent = store.get(id);
+  if (!agent || !Number.isInteger(palette) || palette < 0 || palette >= paletteCount) return [];
+  if (agent.palette === palette) return [];
+  const worn: { palette?: number; repeat?: number }[] = [];
+  for (const other of store.values()) {
+    if (other.id !== id && other.leadAgentId !== id) worn.push(other);
+  }
+  const look = { palette, repeat: repeatFor(palette, worn) };
+  const changed: AgentState[] = [];
+  for (const a of store.values()) {
+    if (a.id === id || a.leadAgentId === id) {
+      a.palette = look.palette;
+      a.repeat = look.repeat;
+      changed.push(a);
+    }
+  }
+  store.persist();
+  const adapter = store.getAdapter();
+  if (adapter) {
+    const seats = adapter.loadSeats();
+    for (const a of changed) {
+      const seat = seats[String(a.id)];
+      if (seat) {
+        seat.palette = a.palette;
+        seat.repeat = a.repeat;
+      }
+    }
+    adapter.saveSeats(seats);
+  }
+  // Remember it under the session too, so the agent keeps it across restarts.
+  recordConversationLooks(store, Object.fromEntries(changed.map((a) => [String(a.id), {}])));
+  return changed.map((a) => ({ id: a.id, palette: a.palette!, repeat: a.repeat ?? 0 }));
 }

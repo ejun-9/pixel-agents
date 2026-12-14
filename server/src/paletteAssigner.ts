@@ -6,10 +6,11 @@
  */
 
 import type { Directory } from '../../core/src/messages.js';
-import { chooseLook } from '../../core/src/paletteUtils.js';
+import { chooseLook, repeatFor } from '../../core/src/paletteUtils.js';
 import type { AgentStateStore } from './agentStateStore.js';
 import { getCharacterProfiles } from './characterProfilesStore.js';
 import { readConfig } from './configPersistence.js';
+import { conversationLook } from './conversations.js';
 import type { AgentState } from './types.js';
 
 /**
@@ -60,6 +61,23 @@ export function assignPaletteIfNeeded(
   launch: LaunchLook = {},
 ): void {
   if (agent.palette !== undefined) return;
+  // A session the office has seen before comes back as the character it wore
+  // (including one picked with the Team panel's "Change character").
+  const remembered =
+    launch.picked === undefined &&
+    agent.sessionId &&
+    agent.leadAgentId === undefined &&
+    !agent.spawnToolUseId
+      ? conversationLook(agent.sessionId)
+      : undefined;
+  if (remembered && remembered.palette < getPaletteCount()) {
+    agent.palette = remembered.palette;
+    agent.repeat = repeatFor(
+      remembered.palette,
+      [...store.values()].filter((existing) => existing.id !== agent.id),
+    );
+    return;
+  }
   const look = chooseLook({
     paletteCount: getPaletteCount(),
     worn: [...store.values()].filter((existing) => existing.id !== agent.id),

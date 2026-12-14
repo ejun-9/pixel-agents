@@ -10,52 +10,52 @@
 
 :root {
   /* Core palette */
-  --color-bg: #1e1e2e;
-  --color-bg-dark: #181828;
-  --color-bg-thumb: #2a2a3a;
-  --color-border: #4a4a6a;
-  --color-accent: #6030ff;
-  --color-accent-bright: #746fff;
+  --color-bg: #2e2420;
+  --color-bg-dark: #211a17;
+  --color-bg-thumb: #3b2f29;
+  --color-border: #6e5545;
+  --color-accent: #c8693f;
+  --color-accent-bright: #e48c5c;
 
   /* Raised panels (the Characters view's panes) and their hovered items */
-  --color-panel: #252538;
-  --color-panel-hover: #33334a;
+  --color-panel: #34291f;
+  --color-panel-hover: #46372c;
 
   /* Text */
-  --color-text: rgba(255, 255, 255, 0.9);
-  --color-text-muted: rgba(255, 255, 255, 0.5);
+  --color-text: rgba(250, 238, 220, 0.94);
+  --color-text-muted: rgba(250, 238, 220, 0.58);
   /* Opaque text for the Characters view, which draws over varied panes */
-  --color-text-solid: #e6e6ee;
-  --color-text-muted-solid: #8a8aa6;
+  --color-text-solid: #f3e6d3;
+  --color-text-muted-solid: #b59f88;
   --color-text-on-accent: #ffffff;
 
   /* Buttons */
-  --color-btn-bg: rgb(53, 52, 69);
-  --color-btn-hover: rgb(78, 75, 104);
-  --color-active-bg: rgb(44, 43, 109);
+  --color-btn-bg: rgb(66, 52, 44);
+  --color-btn-hover: rgb(92, 72, 60);
+  --color-active-bg: rgb(98, 60, 42);
 
   /* Semantic */
   --color-reset-text: #ecc;
-  --color-danger: #d14249;
+  --color-danger: #d9604c;
   --color-warning: #ff8d14;
 
   /* Status */
-  --color-status-permission: #cca700;
-  --color-status-active: #3794ff;
+  --color-status-permission: #e9b949;
+  --color-status-active: #7fb2e5;
   /* The 5-hour usage bar at half or less (blue → this purple → red). */
-  --color-usage-five-hour-warn: #9a4ce8;
-  --color-status-success: #89d185;
+  --color-usage-five-hour-warn: #c27ba0;
+  --color-status-success: #9cc98a;
   --color-status-error: var(--color-danger);
 
   /* The character preview's room: checkered floor, wall and its seams, figure shadows */
-  --color-preview-floor: #3a3550;
-  --color-preview-floor-alt: #34304a;
-  --color-preview-wall: #2b2942;
-  --color-preview-wall-seam: #25233a;
-  --color-figure-shadow: rgba(10, 10, 20, 0.45);
+  --color-preview-floor: #4a3a30;
+  --color-preview-floor-alt: #43352c;
+  --color-preview-wall: #362a23;
+  --color-preview-wall-seam: #2e231d;
+  --color-figure-shadow: rgba(24, 14, 8, 0.45);
 
   /* Shadow */
-  --color-shadow: #0a0a14;
+  --color-shadow: #150e0b;
   --shadow-pixel: 2px 2px 0px var(--color-shadow);
   /* A pressed button: half the offset, as if pushed into its shadow */
   --shadow-pixel-pressed: 1px 1px 0px var(--color-shadow);
@@ -65,7 +65,11 @@
   --shadow-ledge-up: 0 -4px 0 var(--color-shadow);
 
   /* Non-utility values */
-  --vignette: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.6) 100%);
+  --vignette: radial-gradient(
+    ellipse at center,
+    rgba(255, 190, 120, 0.05) 30%,
+    rgba(20, 10, 5, 0.55) 100%
+  );
   --btn-disabled-opacity: 0.35;
 }
 
@@ -137,6 +141,23 @@
   /* Panel with standard pixel-art border + shadow */
   .pixel-panel {
     @apply bg-bg border-2 border-border rounded-none shadow-pixel;
+  }
+
+  /* The Team panel's rows and its character picker */
+  .team-row:hover {
+    background: var(--color-panel-hover);
+  }
+  .team-row-selected {
+    background: var(--color-active-bg);
+  }
+  .team-pick {
+    @apply border-2 border-transparent;
+  }
+  .team-pick:hover {
+    @apply border-border;
+  }
+  .team-pick-current {
+    @apply border-accent;
   }
 
   /* Horizontal carousel for editor items */

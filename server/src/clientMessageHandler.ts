@@ -12,6 +12,7 @@ import {
   handleCharacterProfilesClientMessage,
   refusedSaveAnswer,
 } from './characterProfilesPersistence.js';
+import { setAgentCharacter } from './characterRemap.js';
 import {
   getHooksConsent,
   getHooksEnabled,
@@ -296,6 +297,17 @@ export function handleClientMessage(
         },
       });
       break;
+
+    case 'setAgentCharacter': {
+      const agentLooks = setAgentCharacter(
+        store,
+        msg.id as number,
+        msg.palette as number,
+        getPaletteCount(),
+      );
+      if (agentLooks.length > 0) store.broadcast({ type: 'agentLooksChanged', agentLooks });
+      break;
+    }
 
     case 'saveAgentSeats':
       if (msg.seats) {

@@ -105,6 +105,7 @@ components:
         # Assets
         - $ref: '#/components/schemas/FurnitureAssetsLoaded'
         - $ref: '#/components/schemas/CharacterProfilesLoaded'
+        - $ref: '#/components/schemas/AgentLooksChanged'
         - $ref: '#/components/schemas/RecentCharactersLoaded'
         - $ref: '#/components/schemas/CharacterSpritesLoaded'
         - $ref: '#/components/schemas/PetSpritesLoaded'
@@ -146,6 +147,7 @@ components:
         - $ref: '#/components/schemas/SaveAgentSeats'
         - $ref: '#/components/schemas/SaveLayout'
         - $ref: '#/components/schemas/SaveCharacterProfiles'
+        - $ref: '#/components/schemas/SetAgentCharacter'
         - $ref: '#/components/schemas/SetSoundEnabled'
         - $ref: '#/components/schemas/SetLastSeenVersion'
         - $ref: '#/components/schemas/SetAlwaysShowLabels'
@@ -1273,6 +1275,22 @@ components:
         id:
           type: integer
 
+    SetAgentCharacter:
+      description: >-
+        Dress an agent already in the office as another character from the
+        roster. The server answers every office with agentLooksChanged.
+      type: object
+      additionalProperties: false
+      required: [type, id, palette]
+      properties:
+        type:
+          const: setAgentCharacter
+        id:
+          type: integer
+        palette:
+          type: integer
+          description: Index into the character profiles (the roster).
+
     SaveAgentSeats:
       description: Persist seat assignments for current agents.
       type: object
@@ -1913,6 +1931,19 @@ components:
         v:
           type: number
           description: Profile format version (older versions are migrated on read).
+
+    AgentLooksChanged:
+      description: Agents whose character was swapped while they were in the office (setAgentCharacter).
+      type: object
+      additionalProperties: false
+      required: [type, agentLooks]
+      properties:
+        type:
+          const: agentLooksChanged
+        agentLooks:
+          type: array
+          items:
+            $ref: '#/components/schemas/AgentLook'
 
     AgentLook:
       description: An agent's look (see agentCreated.palette and repeat).
